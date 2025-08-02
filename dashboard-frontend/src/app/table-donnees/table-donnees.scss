@@ -1,0 +1,46 @@
+.btn {
+    padding: 8px 12px;
+    margin: 2px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background 0.3s ease;
+    color: white;
+  }
+
+  .btn-primary { background-color: #007bff; }
+  .btn-primary:hover { background-color: #0056b3; }
+
+  .btn-danger { background-color: #1186e0; }
+  .btn-danger:hover { background-color: #004cc7; }
+
+  .btn-warning {
+    background-color: #0766ff;
+    color: #2980b9;
+    min-width: 113px;
+    display: inline-block;
+    text-align: left;
+  }
+  .btn-warning:hover { background-color: #005ae0; }
+
+  .styled-table {
+    width: 100%;
+    border-collapse: collapse;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    font-family: 'Segoe UI', sans-serif;
+  }
+
+  .styled-table th, .styled-table td {
+    padding: 12px 15px;
+    border: 1px solid #ddd;
+  }
+
+  .styled-table thead {
+    background-color: #f4f4f4;
+    text-align: left;
+  }
+
+  .styled-table tr:nth-child(even) {
+    background-color: #f9f9f9;
+  }

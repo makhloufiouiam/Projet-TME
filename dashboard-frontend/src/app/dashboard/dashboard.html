@@ -1,0 +1,298 @@
+
+<div class="geometry-controls-toggle">
+  <button (click)="toggleTool('drawing')" class="toggle-button">
+    {{ activeTool === 'drawing' ? 'Annuler' : '➕ Ajouter' }}
+  </button>
+
+  <button (click)="toggleTool('distance')" class="toggle-button">
+    {{ activeTool === 'distance' ? 'Annuler' : '📏 Distance' }}
+  </button>
+
+  <button (click)="toggleTool('intersection')" class="toggle-button">
+    {{ activeTool === 'intersection' ? 'Annuler' : 'Intersection' }}
+  </button>
+
+  <button (click)="toggleTool('voisinage')" class="toggle-button">
+    {{ activeTool === 'voisinage' ? 'Annuler' : 'Voisinage' }}
+  </button>
+
+  <button (click)="toggleTool('buffer')" class="toggle-button">
+    {{ activeTool === 'buffer' ? 'Annuler' : 'Zone Tampon' }}
+  </button>
+ 
+  <div class="select-wrapper">
+  <select id="anomalieSelect" (change)="onAnomalieSelectChange($event)">
+    <option value="">-- Chercher une anomalie --</option>
+    <option *ngFor="let anomalie of anomalies" [value]="anomalie?.id">
+      {{ anomalie?.titre }}
+    </option>
+  </select>
+  <span class="select-icon">🔍</span>
+</div>
+
+
+
+  
+</div>
+
+
+
+<div class="drawing-toolbar" *ngIf="activeTool === 'drawing'">
+  <button
+    class="draw-icon"
+    [class.active]="activeDrawType === 'Point'"
+    (click)="toggleDraw('Point')"
+    title="Ajouter un point"
+  >📍</button>
+
+  <button
+    class="draw-icon"
+    [class.active]="activeDrawType === 'LineString'"
+    (click)="toggleDraw('LineString')"
+    title="Ajouter une ligne"
+  >📏</button>
+
+  <button
+    class="draw-icon"
+    [class.active]="activeDrawType === 'Polygon'"
+    (click)="toggleDraw('Polygon')"
+    title="Ajouter un polygone"
+  >🔲</button>
+
+  <button
+    class="draw-icon"
+    [class.active]="activeDrawType === 'Circle'"
+    (click)="toggleDraw('Circle')"
+    title="Ajouter un cercle"
+  >⚪</button>
+</div>
+
+
+
+<div *ngIf="activeTool === 'distance'" class="distance-popup">
+  
+
+  <div class="distance-row">
+    <div class="distance-select">
+      <label>Point 1:</label>
+      <select [(ngModel)]="selectedId1" name="point1">
+        <option *ngFor="let a of anomalies" [value]="a.id">
+          {{ a.id }} - {{ a.titre }}
+        </option>
+      </select>
+    </div>
+
+    <div class="distance-select">
+      <label>Point 2:</label>
+      <select [(ngModel)]="selectedId2" name="point2">
+        <option *ngFor="let a of anomalies" [value]="a.id">
+          {{ a.id }} - {{ a.titre }}
+        </option>
+      </select>
+    </div>
+
+    <div class="distance-button">
+      <button (click)="calculerDistance()" class="btn calculate-btn">Calculer</button>
+    </div>
+  </div>
+
+  <p *ngIf="distanceResult !== null">
+    📍 Distance : <strong>{{ distanceResult.toFixed(2) }} m</strong>
+  </p>
+</div>
+<div class="table-container" *ngIf="activeTool === 'intersection'">
+  <h3 >Les Anomalies qui s'intersectent</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Numero 1</th>
+        <th>Titre 1</th>
+        <th>Numero 2</th>
+        <th>Titre 2</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let pair of intersections" (click)="highlightIntersection(pair.id1, pair.id2)">
+        <td>{{ pair.id1 }}</td>
+        <td>{{ pair.titre1 }}</td>
+        <td>{{ pair.id2 }}</td>
+        <td>{{ pair.titre2 }}</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<div *ngIf="activeTool === 'voisinage'" >
+
+
+  <div  class="voisinage-form">
+  <div class="form-group">
+    <label for="anomalieSelect">Choisir une anomalie :</label>
+    <select id="anomalieSelect" [(ngModel)]="selectedAnomalieId">
+      <option *ngFor="let anomalie of anomalies" [value]="anomalie.id">
+        {{ anomalie.titre }} (Numero: {{ anomalie.id }})
+      </option>
+    </select>
+  </div>
+
+  <div class="form-group">
+    <label for="distanceInput">Distance minimale (mètres) :</label>
+    <input id="distanceInput" type="number" [(ngModel)]="distanceVoisinage" min="0" />
+  </div>
+
+  <div class="form-group">
+    <label style="visibility: hidden;">Bouton</label> <!-- Pour alignement vertical -->
+    <button (click)="chargerVoisinage()">Afficher</button>
+  </div>
+</div>
+
+  <div *ngIf="afficherVoisinage && anomaliesVoisines.length > 0">
+   
+    <table border="1" class="table-voisinage">
+      <thead>
+        <tr>
+          <th>Numero</th>
+          <th>Titre</th>
+          <th>Distance (m)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let anomalie of anomaliesVoisines" (click)="zoomSurAnomalie(anomalie.id_point)" >
+          <td>{{ anomalie.id_point }}</td>
+          <td>{{ anomalie.titre }}</td>
+          <td>{{ anomalie.distance | number:'1.0-2' }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div *ngIf="activeTool === 'buffer'" class="buffer-form">
+  <label>Numero Anomalie :</label>
+  <input type="number" [(ngModel)]="bufferId" placeholder="Entrez Numero" />
+
+  <label>Distance (en mètres) :</label>
+  <input type="number" [(ngModel)]="bufferDistance" placeholder="Entrez la distance" />
+
+  <button (click)="generateBuffer()">Générer Buffer</button>
+</div>
+
+
+
+
+
+
+
+
+<div id="map"></div>
+
+
+
+
+
+
+<div class="popup" *ngIf="popupVisible">
+  <button class="close-btn" (click)="closePopup()">✖</button>
+
+  <div *ngIf="!editMode">
+    <h3>{{ popupData.titre }}</h3>
+    <p><strong>Description:</strong> {{ popupData.description }}</p>
+    <p><strong>Type:</strong> {{ popupData.type }}</p>
+    <p><strong>SRID:</strong> {{ popupData.srid }}</p>
+    <p><strong>Longitude:</strong> {{ popupData.longitude }}</p>
+    <p><strong>Latitude:</strong> {{ popupData.latitude }}</p>
+
+    <p *ngIf="popupData.image">
+      <img [src]="popupData.image" alt="Image" />
+    </p>
+
+    <ng-container *ngIf="popupData">
+
+      <ng-container *ngIf="popupData.type === 'LineString'">
+        <p><strong>Longueur :</strong>
+          <span *ngIf="isLoadingLongueur">Calcul en cours...</span>
+          <span *ngIf="!isLoadingLongueur">{{ longueur | number:'1.2-2' }} m</span>
+        </p>
+      </ng-container>
+
+      <ng-container *ngIf="popupData.type === 'Polygon'">
+        <p><strong>Surface :</strong>
+          <span *ngIf="isLoadingAire">Calcul en cours...</span>
+          <span *ngIf="!isLoadingAire">{{ aire | number:'1.2-2' }} m²</span>
+        </p>
+        <p><strong>Périmètre :</strong>
+          <span *ngIf="isLoadingPerimetre">Calcul en cours...</span>
+          <span *ngIf="!isLoadingPerimetre">{{ perimetre | number:'1.2-2' }} m</span>
+        </p>
+      </ng-container>
+
+      <ng-container *ngIf="popupData.type === 'Point'">
+        <p><em></em></p>
+      </ng-container>
+
+    </ng-container>
+    <button class="edit-btn" (click)="editMode = true">Modifier</button>
+
+
+    
+  </div>
+
+
+
+
+
+  <div *ngIf="editMode">
+    <label>Titre:</label>
+    <input [(ngModel)]="popupData.titre" />
+
+    <label>Description:</label>
+    <textarea [(ngModel)]="popupData.description"></textarea>
+
+    <div class="popup-buttons">
+      <button (click)="saveEdit()">Enregistrer</button>
+      <button (click)="cancelEdit()">Annuler</button>
+    </div>
+  </div>
+</div>
+
+
+<div class="modal-form" *ngIf="formVisible">
+  <form (ngSubmit)="submitAnomalie()">
+    <h3>📝 Nouvelle </h3>
+
+    <label for="titre">Titre :</label>
+    <input type="text" [(ngModel)]="formData.titre" name="titre" required />
+
+    <label for="description">Description :</label>
+    <textarea [(ngModel)]="formData.description" name="description" required></textarea>
+
+    <label for="date">Date :</label>
+    <input type="date" [(ngModel)]="formData.date" name="date" required />
+
+    <div class="form-buttons">
+      <button type="submit">Enregistrer</button>
+      <button type="button" (click)="cancel()">Annuler</button>
+    </div>
+  </form>
+</div>
+<style>
+  
+
+
+
+</style>
+
+
+
+
+
+
+
+
+
+
+  
+
+
+
+
+

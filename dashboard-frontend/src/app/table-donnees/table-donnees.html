@@ -1,0 +1,44 @@
+<h2 style="margin-bottom: 1rem; font-size: 24px; color: #2980b9;">Table des anomalies</h2>
+
+
+
+<table class="styled-table">
+  <thead>
+    <tr>
+      <th>Numero</th>
+      <th>Titre</th>
+      <th>Description</th>
+      <th>Date</th>
+      <th>Longitude</th>
+      <th>Latitude</th>
+      <th>Type</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let a of anomalies">
+      <td>{{ a.id }}</td>
+      <td>{{ a.titre }}</td>
+      <td>{{ a.description }}</td>
+      <td>{{ a.date | date: 'short' }}</td>
+
+      <ng-container *ngIf="getCoords(a.geometry) as coords; else noCoords">
+        <td>{{ coords.lon?.toFixed(6) }}</td>
+        <td>{{ coords.lat?.toFixed(6) }}</td>
+      </ng-container>
+      <ng-template #noCoords>
+        <td>–</td>
+        <td>–</td>
+      </ng-template>
+
+      <td>{{ a.geometry?.type || '–' }}</td>
+
+      <td>
+        <button class="btn btn-danger" (click)="deleteAnomalie(a.id)">Supprimer</button>
+        
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+

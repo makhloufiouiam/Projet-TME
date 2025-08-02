@@ -1,0 +1,67 @@
+/* You can add global styles to this file, and also import other style files *
+/* 🌐 Importer la police depuis Google Fonts */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap');
+
+/* 🧭 OpenLayers */
+@import "ol/ol.css";
+
+/* 🎨 Variables globales */
+:root {
+  /* Couleurs */
+  --primary-color:rgb(26, 129, 188);       /* Bleu principal */
+  --secondary-color: #6c757d;     /* Gris secondaire */
+  --background-color: #f8f9fa;    /* Fond clair */
+  --text-color: #212529;          /* Texte principal */
+
+  /* Polices */
+  --font-family: 'Inter',;
+
+  /* Tailles */
+  --font-size-base: 16px;
+  --font-size-title: 24px;
+  --font-size-small: 14px;
+
+  /* Espacement */
+  --spacing: 1rem;
+}
+
+/* 💬 Appliquer la police et fond globalement */
+body {
+  margin: 0;
+  font-family: var(--font-family);
+  font-size: var(--font-size-base);
+  color: var(--text-color);
+  background-color: var(--background-color);
+}
+
+/* 🧱 Titres */
+h1, h2, h3 {
+  color: var(--primary-color);
+  font-weight: 600;
+}
+
+/* 📦 Classes utilitaires */
+.container {
+  max-width: 1200px;
+  margin: auto;
+  padding: var(--spacing);
+}
+
+.card {
+  background: white;
+  padding: var(--spacing);
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+  border-radius: 10px;
+}
+
+/* 📱 Responsive rapide */
+@media (max-width: 768px) {
+  .container {
+    padding: 0.5rem;
+  }
+
+  h1 {
+    font-size: 20px;
+  }
+}
+
